@@ -39,7 +39,9 @@
 
   const numberValue = (value) => {
     if (typeof value === "number") return Number.isFinite(value) ? value : NaN;
-    const parsed = Number(String(value ?? "").trim());
+    const text = String(value ?? "").trim();
+    if (!text) return NaN;
+    const parsed = Number(text);
     return Number.isFinite(parsed) ? parsed : NaN;
   };
 
