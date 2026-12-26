@@ -587,10 +587,12 @@
           spatialHub = hubData.features.map((feature, index) =>
             normaliseSpatialHubFeature(feature, boundary, authority, index)
           ).filter(Boolean);
-          const sourceDate = hubData.source_last_updated || "date not supplied by service";
+          const sourceDate = hubData.source_last_updated
+            ? " · source updated " + hubData.source_last_updated
+            : "";
           setStatus("spatialhub-status",
             "Loaded " + spatialHub.length.toLocaleString("en-GB") +
-            " defibrillator features from Spatial Hub Scotland · dataset updated " + sourceDate +
+            " defibrillator features from Spatial Hub Scotland" + sourceDate +
             ". Council coverage is incomplete.",
             "success");
         } catch (error) {
