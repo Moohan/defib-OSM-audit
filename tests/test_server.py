@@ -118,6 +118,14 @@ class LocalServerTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn("DefibMatching", body)
 
+    def test_serves_the_survey_export_module(self) -> None:
+        with urllib.request.urlopen(self.base_url + "/survey-export.js", timeout=5) as response:
+            body = response.read().decode("utf-8")
+            status = response.status
+
+        self.assertEqual(status, 200)
+        self.assertIn("DefibSurveyExport", body)
+
     def test_does_not_serve_server_or_private_project_files(self) -> None:
         private_paths = (
             "/server.py",
