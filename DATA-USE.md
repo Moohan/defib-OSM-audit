@@ -29,7 +29,7 @@ The app includes a link to [The Circuit Defib Finder](https://www.defibfinder.uk
 
 The local server caches OSM boundary lookups in memory for 30 days and Overpass responses for six hours. These caches contain no Circuit workbook data and are cleared when the server stops. Spatial Hub responses are not cached by the server.
 
-The server exposes only `index.html`, `app.js`, `matching.js`, `styles.css` and the app's API routes. It does not provide directory listings or serve workbooks, exports, Python files or arbitrary files from the project directory.
+The server exposes only `index.html`, `app.js`, `matching.js`, `survey-export.js`, `styles.css` and the app's API routes. It does not provide directory listings or serve workbooks, exports, Python files or arbitrary files from the project directory.
 
 ## Configure Spatial Hub Scotland
 
