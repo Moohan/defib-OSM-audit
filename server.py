@@ -98,7 +98,7 @@ class SurveyHandler(SimpleHTTPRequestHandler):
             return
         # Serve only the app assets. Do not expose a directory listing,
         # the Python proxy, workbooks, exports, or arbitrary local files.
-        if parsed.path not in {"/", "/index.html", "/app.js", "/matching.js", "/styles.css"}:
+        if parsed.path not in {"/", "/index.html", "/app.js", "/matching.js", "/survey-export.js", "/styles.css"}:
             self.send_error(404, "File not found")
             return
         super().do_GET()
