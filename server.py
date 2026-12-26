@@ -20,7 +20,7 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parent
-APP_NAME = "DefibOSMSurvey/1.2.0"
+APP_NAME = "DefibOSMSurvey/1.3.0"
 APP_CONTACT = "https://github.com/Moohan/defib-OSM-audit./issues"
 USER_AGENT = f"{APP_NAME} (+{APP_CONTACT})"
 
@@ -28,7 +28,6 @@ NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 OVERPASS_URL = "https://overpass.private.coffee/api/interpreter"
 SPATIALHUB_WFS_URL = "https://geo.spatialhub.scot/geoserver/sh_styf/wfs"
 SPATIALHUB_AUTHKEY_FILE = ROOT / "spatialhub_authkey.txt"
-SPATIALHUB_DATASET_UPDATED = "26/10/2026"
 MAX_SPATIALHUB_BODY = 4_096
 MAX_SPATIALHUB_RESPONSE = 25 * 1024 * 1024
 
@@ -75,7 +74,7 @@ def cached_upstream(service: str, key: str, ttl: int, url: str,
 
 
 class SurveyHandler(SimpleHTTPRequestHandler):
-    server_version = "DefibOSMSurvey/1.2.0"
+    server_version = "DefibOSMSurvey/1.3.0"
     sys_version = ""
 
     def __init__(self, *args, **kwargs):
@@ -95,12 +94,11 @@ class SurveyHandler(SimpleHTTPRequestHandler):
             self.send_json(json.dumps({
                 "configured": bool(read_spatialhub_authkey()),
                 "dataset": "Safety Features - Scotland",
-                "source_last_updated": SPATIALHUB_DATASET_UPDATED,
             }).encode("utf-8"), cache_seconds=0)
             return
         # Serve only the app assets. Do not expose a directory listing,
         # the Python proxy, workbooks, exports, or arbitrary local files.
-        if parsed.path not in {"/", "/index.html", "/app.js", "/styles.css"}:
+        if parsed.path not in {"/", "/index.html", "/app.js", "/matching.js", "/styles.css"}:
             self.send_error(404, "File not found")
             return
         super().do_GET()
@@ -202,7 +200,6 @@ class SurveyHandler(SimpleHTTPRequestHandler):
             if not isinstance(data, dict) or data.get("type") != "FeatureCollection" or not isinstance(data.get("features"), list):
                 self.proxy_error(502, "Spatial Hub did not return a GeoJSON FeatureCollection. Check your AuthKey and service access.")
                 return
-            data["source_last_updated"] = SPATIALHUB_DATASET_UPDATED
             encoded = json.dumps(data, ensure_ascii=False).encode("utf-8")
             self.send_json(encoded, cache_seconds=0)
         except HTTPError as exc:
