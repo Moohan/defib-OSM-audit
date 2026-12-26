@@ -323,70 +323,7 @@
     return payload;
   }
 
-  const toRad = (value) => value * Math.PI / 180;
-  function distanceMetres(a, b) {
-    const earth = 6371008.8;
-    const dLat = toRad(b.lat - a.lat);
-    const dLon = toRad(b.lon - a.lon);
-    const lat1 = toRad(a.lat);
-    const lat2 = toRad(b.lat);
-    const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
-    return 2 * earth * Math.asin(Math.min(1, Math.sqrt(h)));
-  }
-
-  function matchLocations(register, osm, radius) {
-    // Grid-index OSM points to avoid comparing every register record with every OSM point.
-    const centreLat = register.length ? register.reduce((sum, r) => sum + r.lat, 0) / register.length : 54;
-    const latStep = radius / 111320;
-    const lonStep = radius / (111320 * Math.max(0.15, Math.cos(toRad(centreLat))));
-    const grid = new Map();
-    const cellKey = (lat, lon) => `${Math.floor(lat / latStep)}:${Math.floor(lon / lonStep)}`;
-    osm.forEach((point, index) => {
-      const key = cellKey(point.lat, point.lon);
-      if (!grid.has(key)) grid.set(key, []);
-      grid.get(key).push(index);
-    });
-
-    const edges = [];
-    const registerCandidateCounts = new Array(register.length).fill(0);
-    const osmCandidateCounts = new Array(osm.length).fill(0);
-    const nearestByRegister = new Array(register.length).fill(null);
-    register.forEach((record, ri) => {
-      const y = Math.floor(record.lat / latStep);
-      const x = Math.floor(record.lon / lonStep);
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-        const candidates = grid.get(`${y + dy}:${x + dx}`) || [];
-        candidates.forEach((oi) => {
-          const distance = distanceMetres(record, osm[oi]);
-          if (distance <= radius) {
-            edges.push({ ri, oi, distance });
-            registerCandidateCounts[ri] += 1;
-            osmCandidateCounts[oi] += 1;
-            if (!nearestByRegister[ri] || distance < nearestByRegister[ri].distance) nearestByRegister[ri] = { oi, distance };
-          }
-        });
-      }
-    });
-
-    edges.sort((a, b) => a.distance - b.distance || a.ri - b.ri || a.oi - b.oi);
-    const usedRegister = new Set();
-    const usedOsm = new Set();
-    const matches = [];
-    for (const edge of edges) {
-      if (usedRegister.has(edge.ri) || usedOsm.has(edge.oi)) continue;
-      usedRegister.add(edge.ri);
-      usedOsm.add(edge.oi);
-      const ambiguous = registerCandidateCounts[edge.ri] > 1 || osmCandidateCounts[edge.oi] > 1;
-      matches.push({
-        register: register[edge.ri], osm: osm[edge.oi], distance: edge.distance,
-        ambiguous,
-        candidateCount: Math.max(registerCandidateCounts[edge.ri], osmCandidateCounts[edge.oi]),
-      });
-    }
-    const registerOnly = register.filter((_, index) => !usedRegister.has(index));
-    const osmOnly = osm.filter((_, index) => !usedOsm.has(index));
-    return { matches, registerOnly, osmOnly };
-  }
+  const { matchLocations } = window.DefibMatching;
 
   function resetMap() {
     if (!state.map) {
@@ -650,10 +587,12 @@
           spatialHub = hubData.features.map((feature, index) =>
             normaliseSpatialHubFeature(feature, boundary, authority, index)
           ).filter(Boolean);
-          const sourceDate = hubData.source_last_updated || "date not supplied by service";
+          const sourceDate = hubData.source_last_updated
+            ? " · source updated " + hubData.source_last_updated
+            : "";
           setStatus("spatialhub-status",
             "Loaded " + spatialHub.length.toLocaleString("en-GB") +
-            " defibrillator features from Spatial Hub Scotland · dataset updated " + sourceDate +
+            " defibrillator features from Spatial Hub Scotland" + sourceDate +
             ". Council coverage is incomplete.",
             "success");
         } catch (error) {
@@ -754,15 +693,11 @@
     saveSurvey();
   }
 
-  function csvCell(value) {
-    const text = String(value ?? "");
-    return `"${text.replace(/"/g, '""')}"`;
-  }
+  const { toCsv } = window.DefibSurveyExport;
 
   function downloadCsv(filename, rows) {
     if (!rows.length) return;
-    const headers = [...new Set(rows.flatMap((row) => Object.keys(row)))];
-    const csv = [headers.map(csvCell).join(","), ...rows.map((row) => headers.map((header) => csvCell(row[header])).join(","))].join("\r\n");
+    const csv = toCsv(rows);
     const blob = new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
