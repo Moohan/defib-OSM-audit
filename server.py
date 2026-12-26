@@ -21,7 +21,7 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parent
 APP_NAME = "DefibOSMSurvey/1.3.0"
-APP_CONTACT = "https://github.com/Moohan/defib-OSM-audit./issues"
+APP_CONTACT = "https://github.com/Moohan/defib-OSM-audit/issues"
 USER_AGENT = f"{APP_NAME} (+{APP_CONTACT})"
 
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
