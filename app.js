@@ -830,6 +830,26 @@
 
   function slug(value) { return String(value || "area").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
 
+  // Export pure data helpers for the Node.js test suite without starting the UI.
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = {
+      clean,
+      numberValue,
+      normaliseRegisterRow,
+      pointInRing,
+      pointInPolygon,
+      pointInGeometry,
+      osmCoordinates,
+      normaliseOsmElement,
+      normaliseSpatialHubFeature,
+      distanceMetres,
+      matchLocations,
+      csvCell,
+      slug,
+    };
+    return;
+  }
+
   $("workbook-file").addEventListener("change", async (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
