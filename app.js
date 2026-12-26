@@ -693,15 +693,11 @@
     saveSurvey();
   }
 
-  function csvCell(value) {
-    const text = String(value ?? "");
-    return `"${text.replace(/"/g, '""')}"`;
-  }
+  const { toCsv } = window.DefibSurveyExport;
 
   function downloadCsv(filename, rows) {
     if (!rows.length) return;
-    const headers = [...new Set(rows.flatMap((row) => Object.keys(row)))];
-    const csv = [headers.map(csvCell).join(","), ...rows.map((row) => headers.map((header) => csvCell(row[header])).join(","))].join("\r\n");
+    const csv = toCsv(rows);
     const blob = new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
