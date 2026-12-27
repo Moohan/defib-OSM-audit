@@ -9,8 +9,8 @@ A locally run survey tool for comparing an authorised defibrillator register wor
 Requirements: Python 3.10 or later, a modern browser and an internet connection.
 
 ```sh
-git clone 'https://github.com/Moohan/defib-OSM-audit..git'
-cd 'defib-OSM-audit.'
+git clone https://github.com/Moohan/defib-OSM-audit.git
+cd defib-OSM-audit
 python3 server.py
 ```
 
